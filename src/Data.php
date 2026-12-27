@@ -109,35 +109,48 @@ final class Data {
 	}
 
 	/**
-	 * Finds a ward of a province by code or by name. Names are compared
-	 * without diacritics, case or spacing ("phuong ba dinh" finds
-	 * "Phường Ba Đình").
+	 * Finds a ward of a province by code or by name.
 	 *
-	 * @param string $state       State code.
+	 * An exact name (ignoring case and spacing) wins. Otherwise names are
+	 * compared without diacritics ("phuong ba dinh" finds "Phường Ba Đình")
+	 * and then without the unit type ("Ba Đình"), but only an unambiguous
+	 * match is returned.
+	 *
+	 * @param string $state        State code.
 	 * @param string $code_or_name Ward code or name.
 	 *
 	 * @return array{code: string, name: string, type: string}|null
 	 */
 	public static function find_ward( string $state, string $code_or_name ): ?array {
-		$needle = trim( $code_or_name );
+		$needle = trim( (string) preg_replace( '/\s+/u', ' ', $code_or_name ) );
 		if ( '' === $needle ) {
 			return null;
 		}
 
-		$key     = Normalizer::key( $needle );
-		$short   = Normalizer::key( Normalizer::without_ward_type( $needle ) );
-		$matches = array();
+		$exact = mb_strtolower( $needle, 'UTF-8' );
+		$key   = Normalizer::key( $needle );
+		$short = Normalizer::key( Normalizer::without_ward_type( $needle ) );
+
+		$loose      = array();
+		$short_only = array();
 		foreach ( self::wards( $state ) as $ward ) {
-			if ( $ward['code'] === $needle || Normalizer::key( $ward['name'] ) === $key ) {
+			if ( $ward['code'] === $needle || mb_strtolower( $ward['name'], 'UTF-8' ) === $exact ) {
 				return $ward;
 			}
-			if ( Normalizer::key( Normalizer::without_ward_type( $ward['name'] ) ) === $short ) {
-				$matches[] = $ward;
+			if ( Normalizer::key( $ward['name'] ) === $key ) {
+				$loose[] = $ward;
+			} elseif ( Normalizer::key( Normalizer::without_ward_type( $ward['name'] ) ) === $short ) {
+				$short_only[] = $ward;
 			}
 		}
 
-		// "Ba Đình" for "Phường Ba Đình", unless a ward and a commune share the name.
-		return 1 === count( $matches ) ? $matches[0] : null;
+		// Without diacritics or without the unit type a name can be ambiguous
+		// ("Xa Van Lang" is both "Xã Văn Lăng" and "Xã Văn Lang"): never guess.
+		if ( array() !== $loose ) {
+			return 1 === count( $loose ) ? $loose[0] : null;
+		}
+
+		return 1 === count( $short_only ) ? $short_only[0] : null;
 	}
 
 	/**

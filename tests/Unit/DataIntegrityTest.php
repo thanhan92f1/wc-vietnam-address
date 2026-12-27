@@ -21,11 +21,7 @@ final class DataIntegrityTest extends TestCase {
 	/**
 	 * The 34 official province codes (Decision 19/2025/QĐ-TTg).
 	 */
-	private const PROVINCE_CODES = array(
-		'01', '04', '08', '11', '12', '14', '15', '19', '20', '22', '24', '25',
-		'31', '33', '37', '38', '40', '42', '44', '46', '48', '51', '52', '56',
-		'66', '68', '75', '79', '80', '82', '86', '91', '92', '96',
-	);
+	private const PROVINCE_CODES = array( '01', '04', '08', '11', '12', '14', '15', '19', '20', '22', '24', '25', '31', '33', '37', '38', '40', '42', '44', '46', '48', '51', '52', '56', '66', '68', '75', '79', '80', '82', '86', '91', '92', '96' );
 
 	/**
 	 * The six centrally governed cities.
@@ -116,7 +112,7 @@ final class DataIntegrityTest extends TestCase {
 				$this->assertMatchesRegularExpression( '/^[0-9]{5}$/D', $ward['code'] );
 				$this->assertStringStartsWith( $ward['type'] . ' ', $ward['name'] );
 				$this->assertSame( trim( $ward['name'] ), $ward['name'] );
-				$names[] = Normalizer::key( $ward['name'] );
+				$names[] = $ward['name'];
 
 				$types[ $ward['type'] ] = ( $types[ $ward['type'] ] ?? 0 ) + 1;
 			}
@@ -196,19 +192,41 @@ final class DataIntegrityTest extends TestCase {
 	}
 
 	/**
-	 * A name shared by a ward and a commune of one province is not guessed.
+	 * Every unit is found by its exact name; spellings without diacritics or
+	 * without the unit type find it only when no other unit of the province
+	 * reads the same ("Xã Văn Lăng" and "Xã Văn Lang" are both "xa van lang").
 	 */
-	public function test_find_ward_does_not_guess_between_units_with_the_same_name(): void {
+	public function test_find_ward_never_guesses_between_similar_names(): void {
+		$ambiguous = 0;
 		foreach ( Data::provinces() as $state => $province ) {
+			$wards    = Data::wards( $state );
+			$by_key   = array();
 			$by_short = array();
-			foreach ( Data::wards( $state ) as $ward ) {
+			foreach ( $wards as $ward ) {
+				$by_key[ Normalizer::key( $ward['name'] ) ][] = $ward;
+
 				$by_short[ Normalizer::key( Normalizer::without_ward_type( $ward['name'] ) ) ][] = $ward;
 			}
-			foreach ( $by_short as $same ) {
-				$expected = 1 === count( $same ) ? $same[0] : null;
-				$this->assertSame( $expected, Data::find_ward( $state, Normalizer::without_ward_type( $same[0]['name'] ) ) );
+
+			foreach ( $wards as $ward ) {
+				$this->assertSame( $ward, Data::find_ward( $state, $ward['name'] ) );
+				$this->assertSame( $ward, Data::find_ward( $state, $ward['code'] ) );
+
+				$same_key = $by_key[ Normalizer::key( $ward['name'] ) ];
+				$this->assertSame( 1 === count( $same_key ) ? $ward : null, Data::find_ward( $state, Normalizer::ascii( $ward['name'] ) ), Normalizer::ascii( $ward['name'] ) );
+
+				$short      = Normalizer::without_ward_type( $ward['name'] );
+				$same_short = $by_short[ Normalizer::key( $short ) ];
+				if ( 1 === count( $same_short ) ) {
+					$this->assertSame( $ward, Data::find_ward( $state, $short ), $short );
+				} else {
+					$this->assertNotSame( $ward, Data::find_ward( $state, Normalizer::ascii( $short ) ), $short );
+					++$ambiguous;
+				}
 			}
 		}
+
+		$this->assertGreaterThan( 0, $ambiguous, 'the data does contain look-alike names' );
 	}
 
 	/**

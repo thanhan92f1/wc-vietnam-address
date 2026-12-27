@@ -229,7 +229,8 @@ foreach ( rows( soap( 'DanhMucPhuongXa', $query, 'wards.xml', $options ) ) as $r
 	if ( isset( $wards[ "w{$code}" ] ) ) {
 		fail( "duplicate ward code {$code}" );
 	}
-	$key = $province . '|' . Normalizer::key( $name );
+	// Names may differ only by diacritics ("Văn Lăng", "Văn Lang"): compare them exactly.
+	$key = $province . '|' . $name;
 	if ( isset( $names[ $key ] ) ) {
 		fail( "two wards of province {$province} are both called {$name}" );
 	}
