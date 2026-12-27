@@ -45,6 +45,10 @@ final class Plugin {
 		add_action( 'woocommerce_store_api_checkout_update_order_from_request', array( Wards::class, 'store_codes' ) );
 
 		add_action( 'wp_enqueue_scripts', array( self::class, 'enqueue' ) );
+
+		if ( defined( 'WP_CLI' ) && WP_CLI && class_exists( \WP_CLI::class ) ) {
+			\WP_CLI::add_command( 'vn-address', Cli\Command::class );
+		}
 	}
 
 	/**
