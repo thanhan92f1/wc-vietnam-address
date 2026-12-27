@@ -712,7 +712,7 @@ return array(
 		array( '05983', '20', 'Phường Lương Văn Tri', 'Phường' ),
 		array( '05986', '20', 'Phường Tam Thanh', 'Phường' ),
 		array( '06196', '20', 'Xã Ba Sơn', 'Xã' ),
-		array( '06325', '20', 'xã Bắc Sơn', 'Xã' ),
+		array( '06325', '20', 'Xã Bắc Sơn', 'Xã' ),
 		array( '06475', '20', 'Xã Bằng Mạc', 'Xã' ),
 		array( '06112', '20', 'Xã Bình Gia', 'Xã' ),
 		array( '06427', '20', 'Xã Cai Kinh', 'Xã' ),
