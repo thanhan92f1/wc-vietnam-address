@@ -73,7 +73,8 @@ final class Migrator {
 				}
 
 				foreach ( $ids as $id ) {
-					$id = (int) $id;
+					// "return => ids" gives IDs, although the stubs declare order objects.
+					$id = is_object( $id ) ? $id->get_id() : (int) $id;
 					if ( isset( $seen[ $id ] ) ) {
 						continue;
 					}

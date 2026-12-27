@@ -68,6 +68,7 @@ final class Command {
 			$mapper = new LegacyStateMapper( isset( $assoc_args['map'] ) ? self::read_map( $assoc_args['map'] ) : array() );
 		} catch ( InvalidArgumentException $e ) {
 			WP_CLI::error( $e->getMessage() );
+			return;
 		}
 
 		$migrator = new Migrator( $mapper, $dry_run );
