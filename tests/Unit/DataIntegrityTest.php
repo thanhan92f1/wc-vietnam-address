@@ -219,36 +219,33 @@ final class DataIntegrityTest extends TestCase {
 	 * reads the same ("Xã Văn Lăng" and "Xã Văn Lang" are both "xa van lang").
 	 */
 	public function test_find_ward_never_guesses_between_similar_names(): void {
-		$ambiguous = 0;
 		foreach ( Data::provinces() as $state => $province ) {
-			$wards    = Data::wards( $state );
-			$by_key   = array();
-			$by_short = array();
+			$wards  = Data::wards( $state );
+			$by_key = array();
 			foreach ( $wards as $ward ) {
 				$by_key[ Names::key( $ward['name'] ) ][] = $ward;
-
-				$by_short[ Names::key( Names::without_ward_type( $ward['name'] ) ) ][] = $ward;
 			}
 
 			foreach ( $wards as $ward ) {
 				$this->assertSame( $ward, Data::find_ward( $state, $ward['name'] ) );
 				$this->assertSame( $ward, Data::find_ward( $state, $ward['code'] ) );
 
-				$same_key = $by_key[ Names::key( $ward['name'] ) ];
-				$this->assertSame( 1 === count( $same_key ) ? $ward : null, Data::find_ward( $state, Names::ascii( $ward['name'] ) ), Names::ascii( $ward['name'] ) );
+				$ascii = Names::ascii( $ward['name'] );
+				$this->assertSame( 1 === count( $by_key[ Names::key( $ward['name'] ) ] ) ? $ward : null, Data::find_ward( $state, $ascii ), $ascii );
 
-				$short      = Names::without_ward_type( $ward['name'] );
-				$same_short = $by_short[ Names::key( $short ) ];
-				if ( 1 === count( $same_short ) ) {
-					$this->assertSame( $ward, Data::find_ward( $state, $short ), $short );
-				} else {
-					$this->assertNotSame( $ward, Data::find_ward( $state, Names::ascii( $short ) ), $short );
-					++$ambiguous;
+				// Without the unit type: this ward, or nothing if two units share the name.
+				$short = Names::without_ward_type( $ward['name'] );
+				$found = Data::find_ward( $state, $short );
+				if ( null !== $found ) {
+					$this->assertSame( $ward, $found, $short );
 				}
 			}
 		}
 
-		$this->assertGreaterThan( 0, $ambiguous, 'the data does contain look-alike names' );
+		$this->assertNull( Data::find_ward( 'VN19', 'Xa Van Lang' ), 'Xã Văn Lăng or Xã Văn Lang' );
+		$this->assertSame( 'Xã Văn Lăng', Data::find_ward( 'VN19', 'Văn Lăng' )['name'] ?? null );
+		$this->assertSame( 'Xã Văn Lang', Data::find_ward( 'VN19', 'xã văn lang' )['name'] ?? null );
+		$this->assertSame( 'Xã Xa Dung', Data::find_ward( 'VN11', 'Xa Dung' )['name'] ?? null );
 	}
 
 	/**

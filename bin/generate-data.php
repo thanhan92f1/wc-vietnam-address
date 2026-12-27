@@ -227,7 +227,15 @@ $query = array(
 foreach ( rows( soap( 'DanhMucPhuongXa', $query, 'wards.xml', $options ) ) as $row ) {
 	$code     = column( $row, 'MaPhuongXa', '/^[0-9]{5}$/D' );
 	$province = column( $row, 'MaTinh', '/^[0-9]{2}$/D' );
+	$type     = column( $row, 'LoaiHinh' );
 	$name     = column( $row, 'TenPhuongXa' );
+	// Every name starts with its unit type; the source writes a few of them in
+	// lower case ("xã Bắc Sơn"), which is corrected here.
+	$length = mb_strlen( $type . ' ', 'UTF-8' );
+	if ( mb_strtolower( mb_substr( $name, 0, $length, 'UTF-8' ), 'UTF-8' ) !== mb_strtolower( $type . ' ', 'UTF-8' ) ) {
+		fail( "ward {$code} \"{$name}\" does not start with its unit type {$type}" );
+	}
+	$name = $type . ' ' . mb_substr( $name, $length, null, 'UTF-8' );
 	if ( ! isset( $provinces[ "p{$province}" ] ) ) {
 		fail( "ward {$code} belongs to unknown province {$province}" );
 	}
@@ -240,7 +248,7 @@ foreach ( rows( soap( 'DanhMucPhuongXa', $query, 'wards.xml', $options ) ) as $r
 		fail( "two wards of province {$province} are both called {$name}" );
 	}
 	$names[ $key ]        = true;
-	$wards[ "w{$code}" ] = array( $code, $province, $name, column( $row, 'LoaiHinh' ) );
+	$wards[ "w{$code}" ] = array( $code, $province, $name, $type );
 }
 uasort(
 	$wards,

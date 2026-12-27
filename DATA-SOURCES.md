@@ -54,11 +54,19 @@ units of one province have the same name. Rows are sorted deterministically
 (provinces by code, wards by province then name), so two runs on the same
 source data produce byte-identical files.
 
+Two corrections are applied, and nothing else is changed:
+
+1. every value is normalised to Unicode NFC (the source mixes composed and
+   decomposed characters, for example "Đặc khu Hoàng Sa" with a combining dot
+   below);
+2. the unit type at the start of a ward name is written as in the type column
+   (the source has "xã Bắc Sơn" among 3,320 names that start with a capital).
+
 ## Reproducing and verifying
 
 CI runs the generator on every pull request and on a weekly schedule
 (`data` job in `.github/workflows/ci.yml`), then fails if the regenerated
-files differ from the committed ones (`git diff --exit-code`) or if
+files differ from the committed ones (`git status --porcelain` must be empty) or if
 `sha256sum -c data/SHA256SUMS` fails. The raw SOAP responses of each run are
 kept as a workflow artifact for auditing. The unit tests check the same
 checksums and the structural invariants again on every PHP version.

@@ -129,28 +129,41 @@ final class Data {
 
 		$exact = mb_strtolower( $needle, 'UTF-8' );
 		$key   = Names::key( $needle );
-		$short = Names::key( Names::without_ward_type( $needle ) );
 
-		$loose      = array();
-		$short_only = array();
+		// The needle may or may not carry the unit type ("Ba Đình", "Phường Ba
+		// Đình"), and a name may itself start like one ("Xã Xa Dung").
+		$short_names = array( $exact, mb_strtolower( Names::without_ward_type( $needle ), 'UTF-8' ) );
+		$short_keys  = array( $key, Names::key( Names::without_ward_type( $needle ) ) );
+
+		$loose       = array();
+		$short_exact = array();
+		$short_loose = array();
 		foreach ( self::wards( $state ) as $ward ) {
 			if ( $ward['code'] === $needle || mb_strtolower( $ward['name'], 'UTF-8' ) === $exact ) {
 				return $ward;
 			}
+
+			$short = Names::without_ward_type( $ward['name'] );
 			if ( Names::key( $ward['name'] ) === $key ) {
 				$loose[] = $ward;
-			} elseif ( Names::key( Names::without_ward_type( $ward['name'] ) ) === $short ) {
-				$short_only[] = $ward;
+			}
+			if ( in_array( mb_strtolower( $short, 'UTF-8' ), $short_names, true ) ) {
+				$short_exact[] = $ward;
+			} elseif ( in_array( Names::key( $short ), $short_keys, true ) ) {
+				$short_loose[] = $ward;
 			}
 		}
 
 		// Without diacritics or without the unit type a name can be ambiguous
-		// ("Xa Van Lang" is both "Xã Văn Lăng" and "Xã Văn Lang"): never guess.
-		if ( array() !== $loose ) {
-			return 1 === count( $loose ) ? $loose[0] : null;
+		// ("Xa Van Lang" is both "Xã Văn Lăng" and "Xã Văn Lang"): the first
+		// non-empty tier must have exactly one match, otherwise nothing is guessed.
+		foreach ( array( $loose, $short_exact, $short_loose ) as $matches ) {
+			if ( array() !== $matches ) {
+				return 1 === count( $matches ) ? $matches[0] : null;
+			}
 		}
 
-		return 1 === count( $short_only ) ? $short_only[0] : null;
+		return null;
 	}
 
 	/**
