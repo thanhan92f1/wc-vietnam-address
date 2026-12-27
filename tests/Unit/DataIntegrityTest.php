@@ -11,7 +11,7 @@ namespace WcVnAddress\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
 use WcVnAddress\Data;
-use WcVnAddress\Normalizer;
+use WcVnAddress\Names;
 
 /**
  * @covers \WcVnAddress\Data
@@ -24,9 +24,11 @@ final class DataIntegrityTest extends TestCase {
 	private const PROVINCE_CODES = array( '01', '04', '08', '11', '12', '14', '15', '19', '20', '22', '24', '25', '31', '33', '37', '38', '40', '42', '44', '46', '48', '51', '52', '56', '66', '68', '75', '79', '80', '82', '86', '91', '92', '96' );
 
 	/**
-	 * The six centrally governed cities.
+	 * Centrally governed cities in the snapshot: the six of 1 July 2025 plus
+	 * Quảng Ninh (22), Bắc Ninh (24) and Đồng Nai (75), which the source lists
+	 * as "Thành phố" with type "Thành phố Trung ương".
 	 */
-	private const CITY_CODES = array( '01', '31', '46', '48', '79', '92' );
+	private const CITY_CODES = array( '01', '22', '24', '31', '46', '48', '75', '79', '92' );
 
 	/**
 	 * Repository root.
@@ -81,6 +83,7 @@ final class DataIntegrityTest extends TestCase {
 
 			$is_city = in_array( $province['code'], self::CITY_CODES, true );
 			$this->assertSame( $is_city, str_starts_with( $province['name'], 'Thành phố ' ), $province['name'] );
+			$this->assertSame( $is_city ? 'Thành phố Trung ương' : 'Tỉnh', $province['type'], $province['name'] );
 		}
 
 		$this->assertSame( 'Hà Nội', Data::province( 'VN01' )['short_name'] ?? null );
@@ -127,13 +130,32 @@ final class DataIntegrityTest extends TestCase {
 	}
 
 	/**
+	 * Every name is in Unicode NFC, so exact comparisons work.
+	 */
+	public function test_names_are_nfc(): void {
+		$raw   = Data::raw();
+		$names = array_merge(
+			array_column( $raw['provinces'], 1 ),
+			array_column( $raw['provinces'], 2 ),
+			array_column( $raw['provinces'], 3 ),
+			array_column( $raw['wards'], 2 ),
+			array_column( $raw['wards'], 3 ),
+			array_column( $raw['legacy_provinces'], 1 )
+		);
+
+		foreach ( $names as $name ) {
+			$this->assertSame( \Normalizer::normalize( $name, \Normalizer::FORM_C ), $name );
+		}
+	}
+
+	/**
 	 * Wards are sorted by province, then name.
 	 */
 	public function test_wards_are_sorted(): void {
 		$rows = Data::raw()['wards'];
 		for ( $i = 1, $n = count( $rows ); $i < $n; $i++ ) {
-			$prev = array( $rows[ $i - 1 ][1], Normalizer::sort_key( $rows[ $i - 1 ][2] ) );
-			$curr = array( $rows[ $i ][1], Normalizer::sort_key( $rows[ $i ][2] ) );
+			$prev = array( $rows[ $i - 1 ][1], Names::sort_key( $rows[ $i - 1 ][2] ) );
+			$curr = array( $rows[ $i ][1], Names::sort_key( $rows[ $i ][2] ) );
 			$this->assertLessThan( 0, $prev <=> $curr, $rows[ $i ][2] );
 		}
 	}
@@ -203,24 +225,24 @@ final class DataIntegrityTest extends TestCase {
 			$by_key   = array();
 			$by_short = array();
 			foreach ( $wards as $ward ) {
-				$by_key[ Normalizer::key( $ward['name'] ) ][] = $ward;
+				$by_key[ Names::key( $ward['name'] ) ][] = $ward;
 
-				$by_short[ Normalizer::key( Normalizer::without_ward_type( $ward['name'] ) ) ][] = $ward;
+				$by_short[ Names::key( Names::without_ward_type( $ward['name'] ) ) ][] = $ward;
 			}
 
 			foreach ( $wards as $ward ) {
 				$this->assertSame( $ward, Data::find_ward( $state, $ward['name'] ) );
 				$this->assertSame( $ward, Data::find_ward( $state, $ward['code'] ) );
 
-				$same_key = $by_key[ Normalizer::key( $ward['name'] ) ];
-				$this->assertSame( 1 === count( $same_key ) ? $ward : null, Data::find_ward( $state, Normalizer::ascii( $ward['name'] ) ), Normalizer::ascii( $ward['name'] ) );
+				$same_key = $by_key[ Names::key( $ward['name'] ) ];
+				$this->assertSame( 1 === count( $same_key ) ? $ward : null, Data::find_ward( $state, Names::ascii( $ward['name'] ) ), Names::ascii( $ward['name'] ) );
 
-				$short      = Normalizer::without_ward_type( $ward['name'] );
-				$same_short = $by_short[ Normalizer::key( $short ) ];
+				$short      = Names::without_ward_type( $ward['name'] );
+				$same_short = $by_short[ Names::key( $short ) ];
 				if ( 1 === count( $same_short ) ) {
 					$this->assertSame( $ward, Data::find_ward( $state, $short ), $short );
 				} else {
-					$this->assertNotSame( $ward, Data::find_ward( $state, Normalizer::ascii( $short ) ), $short );
+					$this->assertNotSame( $ward, Data::find_ward( $state, Names::ascii( $short ) ), $short );
 					++$ambiguous;
 				}
 			}

@@ -1,6 +1,6 @@
 <?php
 /**
- * Tests for Normalizer.
+ * Tests for Names.
  *
  * @package WcVnAddress
  */
@@ -10,12 +10,12 @@ declare(strict_types=1);
 namespace WcVnAddress\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
-use WcVnAddress\Normalizer;
+use WcVnAddress\Names;
 
 /**
- * @covers \WcVnAddress\Normalizer
+ * @covers \WcVnAddress\Names
  */
-final class NormalizerTest extends TestCase {
+final class NamesTest extends TestCase {
 
 	/**
 	 * Every Vietnamese letter loses its diacritics.
@@ -23,7 +23,7 @@ final class NormalizerTest extends TestCase {
 	public function test_ascii_removes_all_vietnamese_diacritics(): void {
 		$this->assertSame(
 			'aaaaaaaaaaaaaaaaaa AAAAAAAAAAAAAAAAAA d D eeeeeeeeeeee iiiiii oooooooooooooooooo uuuuuuuuuuuu yyyyyy',
-			Normalizer::ascii( 'aàáảãạăằắẳẵặâầấẩẫậ AÀÁẢÃẠĂẰẮẲẴẶÂẦẤẨẪẬ đ Đ eèéẻẽẹêềếểễệ iìíỉĩị oòóỏõọôồốổỗộơờớởỡợ uùúủũụưừứửữự yỳýỷỹỵ' )
+			Names::ascii( 'aàáảãạăằắẳẵặâầấẩẫậ AÀÁẢÃẠĂẰẮẲẴẶÂẦẤẨẪẬ đ Đ eèéẻẽẹêềếểễệ iìíỉĩị oòóỏõọôồốổỗộơờớởỡợ uùúủũụưừứửữự yỳýỷỹỵ' )
 		);
 	}
 
@@ -32,7 +32,7 @@ final class NormalizerTest extends TestCase {
 	 */
 	public function test_ascii_handles_combining_marks(): void {
 		// "Hòa" written as H, o, U+0300 (combining grave), a.
-		$this->assertSame( 'Hoa', Normalizer::ascii( "Ho\u{0300}a" ) );
+		$this->assertSame( 'Hoa', Names::ascii( "Ho\u{0300}a" ) );
 	}
 
 	/**
@@ -44,7 +44,7 @@ final class NormalizerTest extends TestCase {
 	 * @param string $b Another spelling.
 	 */
 	public function test_key_matches_spelling_variants( string $a, string $b ): void {
-		$this->assertSame( Normalizer::key( $a ), Normalizer::key( $b ) );
+		$this->assertSame( Names::key( $a ), Names::key( $b ) );
 	}
 
 	/**
@@ -70,7 +70,7 @@ final class NormalizerTest extends TestCase {
 	 * @param string $expected Key.
 	 */
 	public function test_province_key( string $input, string $expected ): void {
-		$this->assertSame( $expected, Normalizer::province_key( $input ) );
+		$this->assertSame( $expected, Names::province_key( $input ) );
 	}
 
 	/**
@@ -100,7 +100,7 @@ final class NormalizerTest extends TestCase {
 	 * @param string $expected Name without type.
 	 */
 	public function test_without_ward_type( string $input, string $expected ): void {
-		$this->assertSame( $expected, Normalizer::without_ward_type( $input ) );
+		$this->assertSame( $expected, Names::without_ward_type( $input ) );
 	}
 
 	/**
@@ -127,7 +127,7 @@ final class NormalizerTest extends TestCase {
 	 */
 	public function test_sort_key_orders_vietnamese_names_naturally(): void {
 		$names = array( 'Đồng Nai', 'Cà Mau', 'Điện Biên', 'Dak', 'Ân' );
-		usort( $names, static fn ( string $a, string $b ): int => strcmp( Normalizer::sort_key( $a ), Normalizer::sort_key( $b ) ) );
+		usort( $names, static fn ( string $a, string $b ): int => strcmp( Names::sort_key( $a ), Names::sort_key( $b ) ) );
 
 		$this->assertSame( array( 'Ân', 'Cà Mau', 'Dak', 'Điện Biên', 'Đồng Nai' ), $names );
 	}

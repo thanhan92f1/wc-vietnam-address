@@ -16,7 +16,7 @@ namespace WcVnAddress;
  *
  * No WordPress dependency: also used by bin/generate-data.php.
  */
-final class Normalizer {
+final class Names {
 
 	/**
 	 * Vietnamese letters with diacritics and their ASCII base letters.

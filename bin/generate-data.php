@@ -24,9 +24,9 @@
 
 declare(strict_types=1);
 
-use WcVnAddress\Normalizer;
+use WcVnAddress\Names;
 
-require dirname( __DIR__ ) . '/src/Normalizer.php';
+require dirname( __DIR__ ) . '/src/Names.php';
 
 const ENDPOINT = 'https://danhmuchanhchinh.nso.gov.vn/DMDVHC.asmx';
 
@@ -163,7 +163,12 @@ function den_ngay( string $iso ): string {
  * @param string                $pattern Regular expression the value must match.
  */
 function column( array $row, string $column, string $pattern = '/./u' ): string {
-	$value = $row[ $column ] ?? '';
+	// The source mixes composed and decomposed characters (one "Đặc khu" has a
+	// combining dot below): store everything in NFC.
+	$value = \Normalizer::normalize( $row[ $column ] ?? '', \Normalizer::FORM_C );
+	if ( false === $value ) {
+		fail( sprintf( 'invalid UTF-8 in %s', $column ) );
+	}
 	if ( 1 !== preg_match( $pattern, $value ) ) {
 		fail( sprintf( 'unexpected %s "%s" in row %s', $column, $value, json_encode( $row, JSON_UNESCAPED_UNICODE ) ) );
 	}
@@ -239,7 +244,7 @@ foreach ( rows( soap( 'DanhMucPhuongXa', $query, 'wards.xml', $options ) ) as $r
 }
 uasort(
 	$wards,
-	static fn ( array $a, array $b ): int => array( $a[1], Normalizer::sort_key( $a[2] ), $a[0] ) <=> array( $b[1], Normalizer::sort_key( $b[2] ), $b[0] )
+	static fn ( array $a, array $b ): int => array( $a[1], Names::sort_key( $a[2] ), $a[0] ) <=> array( $b[1], Names::sort_key( $b[2] ), $b[0] )
 );
 if ( EXPECTED_WARDS !== count( $wards ) ) {
 	fail( sprintf( 'expected %d wards, got %d', EXPECTED_WARDS, count( $wards ) ) );

@@ -176,7 +176,7 @@ final class LegacyStateMapper {
 			return null !== $new ? Data::state_code( $new ) : null;
 		}
 
-		$match = $this->names()[ Normalizer::province_key( $value ) ] ?? null;
+		$match = $this->names()[ Names::province_key( $value ) ] ?? null;
 		if ( null === $match ) {
 			return null;
 		}
@@ -223,10 +223,10 @@ final class LegacyStateMapper {
 		if ( null === $this->names ) {
 			$names = array();
 			foreach ( Data::legacy_provinces() as $province ) {
-				$names[ Normalizer::province_key( $province['name'] ) ] = array( $province['code'], true );
+				$names[ Names::province_key( $province['name'] ) ] = array( $province['code'], true );
 			}
 			foreach ( Data::provinces() as $province ) {
-				$names[ Normalizer::province_key( $province['name'] ) ] = array( $province['code'], false );
+				$names[ Names::province_key( $province['name'] ) ] = array( $province['code'], false );
 			}
 			foreach ( self::ALIASES as $alias => $old ) {
 				$names[ $alias ] = array( $old, true );

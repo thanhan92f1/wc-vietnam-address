@@ -22,6 +22,7 @@
   "require-dev": {
     "ext-curl": "*",
     "ext-dom": "*",
+    "ext-intl": "*",
     "php-stubs/woocommerce-stubs": "^10.0 || ^11.0",
     "php-stubs/wp-cli-stubs": "^2.11",
     "phpstan/extension-installer": "^1.4",

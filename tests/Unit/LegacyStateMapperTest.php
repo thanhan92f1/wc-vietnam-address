@@ -33,7 +33,7 @@ final class LegacyStateMapperTest extends TestCase {
 		sort( $legacy );
 
 		$this->assertSame( $legacy, $from, 'one entry per former province, in code order' );
-		$this->assertSame( array_column( array_values( Data::provinces() ), 'code' ), array_values( $to ), 'every current province receives at least one former one' );
+		$this->assertSame( array_column( array_values( Data::provinces() ), 'code' ), $to, 'every current province receives at least one former one' );
 	}
 
 	/**
@@ -54,8 +54,8 @@ final class LegacyStateMapperTest extends TestCase {
 
 		$this->assertSame( 23, count( array_filter( $sizes, static fn ( int $n ): bool => $n > 1 ) ), '23 new provinces were formed by merging' );
 		$this->assertSame( 11, count( array_filter( $sizes, static fn ( int $n ): bool => 1 === $n ) ), '11 provinces were not merged' );
-		$this->assertSame( 3, $sizes['79'], 'Hồ Chí Minh City, Bình Dương, Bà Rịa - Vũng Tàu' );
-		$this->assertSame( 3, $sizes['92'], 'Cần Thơ, Sóc Trăng, Hậu Giang' );
+		$this->assertSame( 3, $sizes['79'] ?? 0, 'Hồ Chí Minh City, Bình Dương, Bà Rịa - Vũng Tàu' );
+		$this->assertSame( 3, $sizes['92'] ?? 0, 'Cần Thơ, Sóc Trăng, Hậu Giang' );
 	}
 
 	/**

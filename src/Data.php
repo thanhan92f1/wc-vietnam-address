@@ -128,8 +128,8 @@ final class Data {
 		}
 
 		$exact = mb_strtolower( $needle, 'UTF-8' );
-		$key   = Normalizer::key( $needle );
-		$short = Normalizer::key( Normalizer::without_ward_type( $needle ) );
+		$key   = Names::key( $needle );
+		$short = Names::key( Names::without_ward_type( $needle ) );
 
 		$loose      = array();
 		$short_only = array();
@@ -137,9 +137,9 @@ final class Data {
 			if ( $ward['code'] === $needle || mb_strtolower( $ward['name'], 'UTF-8' ) === $exact ) {
 				return $ward;
 			}
-			if ( Normalizer::key( $ward['name'] ) === $key ) {
+			if ( Names::key( $ward['name'] ) === $key ) {
 				$loose[] = $ward;
-			} elseif ( Normalizer::key( Normalizer::without_ward_type( $ward['name'] ) ) === $short ) {
+			} elseif ( Names::key( Names::without_ward_type( $ward['name'] ) ) === $short ) {
 				$short_only[] = $ward;
 			}
 		}

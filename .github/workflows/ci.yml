@@ -58,7 +58,7 @@ jobs:
         with:
           php-version: '8.3'
           coverage: none
-          extensions: curl, dom, mbstring
+          extensions: curl, dom, intl, mbstring
       - name: Download from the National Statistics Office and regenerate
         run: php bin/generate-data.php --save-responses=build/nso
       - name: Verify checksums
