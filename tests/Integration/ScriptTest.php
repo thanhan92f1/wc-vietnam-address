@@ -46,7 +46,7 @@ final class ScriptTest extends WP_UnitTestCase {
 
 		$data = (string) wp_scripts()->get_data( Plugin::SCRIPT_HANDLE, 'data' );
 		$this->assertStringContainsString( 'wc_vn_address_params', $data );
-		$this->assertStringContainsString( 'assets\/data\/wards.json?v=2026-12-27', $data );
+		$this->assertMatchesRegularExpression( '#assets(\\\\)?/data(\\\\)?/wards\.json\?v=2026-12-27#', $data, 'slashes may be JSON-escaped' );
 
 		$this->assertFileExists( dirname( __DIR__, 2 ) . '/assets/data/wards.json' );
 		$this->assertFileExists( dirname( __DIR__, 2 ) . '/assets/js/ward-select.js' );

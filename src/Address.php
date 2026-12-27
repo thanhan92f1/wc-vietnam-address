@@ -96,7 +96,7 @@ final class Address {
 	 * @return array<int|string, mixed>
 	 */
 	public static function formats( $formats ): array {
-		$formats                   = is_array( $formats ) ? $formats : array();
+		$formats                  = is_array( $formats ) ? $formats : array();
 		$formats[ self::COUNTRY ] = "{name}\n{company}\n{address_1}\n{address_2}\n{city}\n{state}\n{country}";
 
 		return $formats;

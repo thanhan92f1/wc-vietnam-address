@@ -54,7 +54,11 @@ final class AddressTest extends WP_UnitTestCase {
 		$this->assertLessThan( $fields['billing_address_1']['priority'], $fields['billing_city']['priority'] );
 
 		$this->assertFalse( $fields['billing_postcode']['required'] );
-		$this->assertTrue( $fields['billing_postcode']['hidden'] ?? false );
+
+		// The checkout scripts hide fields from the locale data.
+		$locale = WC()->countries->get_country_locale();
+		$this->assertTrue( $locale['VN']['postcode']['hidden'] );
+		$this->assertFalse( $locale['VN']['state']['hidden'] );
 	}
 
 	/**
