@@ -1,6 +1,7 @@
 parameters:
   level: 8
   paths:
+    - wc-vietnam-address.php
     - bin/generate-data.php
     - src
     - tests/Unit

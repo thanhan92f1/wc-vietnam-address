@@ -2,6 +2,7 @@
 <ruleset name="wc-vietnam-address">
 	<description>WordPress Coding Standards for the wc-vietnam-address plugin.</description>
 
+	<file>wc-vietnam-address.php</file>
 	<file>src</file>
 	<file>tests</file>
 
